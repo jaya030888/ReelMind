@@ -66,8 +66,13 @@ export function extractPromise(content: string, contentType: ContentType): Detec
   if (!normalized) throw new Error('content must not be empty');
 
   const evidence: string[] = [];
-  const triggerMatch = normalized.match(/\b(comment|dm|direct message|message)\s+([a-z][\w-]*)/i);
-  const keyword = triggerMatch ? triggerMatch[2] : null;
+  const urlMatches = normalized.match(/https?:\/\/[^\s]+/gi);
+  if (urlMatches?.length) {
+    evidence.push(`URL supplied: ${urlMatches[0]}`);
+    evidence.push('Accessible text, captions, transcript, screenshot description, or uploaded content is required for promise extraction');
+  }
+  const triggerMatch = normalized.match(/\b(comment|dm|direct message|message)\s+(?:me\s+)?([a-z][\w-]*)/i);
+  const keyword = triggerMatch ? triggerMatch[2].toUpperCase() : null;
   const promiseMatch = normalized.match(/(?:comment|dm|direct message|message)[^.\n]*?(?:i(?:'ll| will)|we(?:'ll| will)).*$/i);
   if (promiseMatch) evidence.push(promiseMatch[0].trim());
 
@@ -243,7 +248,7 @@ export function compareAlternatives(originalDescription: string, requiredTopics:
       overall_match_score: round(overall),
       missing_topics: missing,
       strengths,
-      explanation: `Estimate: ${strengths.length} matching topic(s); coverage is based on title, description, and declared topics. This is not an objective guarantee.`,
+      explanation: `estimate: ${strengths.length} matching topic(s); coverage is based on title, description, and declared topics. This is not an objective guarantee.`, 
     };
   }).sort((a, b) => b.overall_match_score - a.overall_match_score);
 }
@@ -274,7 +279,12 @@ export function generateReplacement(intent: Intent, preferredFormat?: string): R
     ];
   } else if (/template/i.test(lower)) {
     title = 'AI-Generated Reusable Template';
-    sections = intent.required_topics.map((topic) => ({ title: topic, content: `Add clear placeholder content and concise instructions for ${topic}.` }));
+    sections = intent.required_topics.map((topic, index) => ({
+      title: topic,
+      content: index === 0
+        ? 'Define the task name, owner, audience, objective, deadline, and success criteria.'
+        : `Provide a ready-to-use field or checklist for ${topic}, with one example and one instruction for customization.`,
+    }));
   } else {
     title = 'AI-Generated Practical Replacement Resource';
     sections = intent.required_topics.map((topic) => ({ title: topic, content: `Explain the concept, provide a practical example, and list one action step for ${topic}.` }));

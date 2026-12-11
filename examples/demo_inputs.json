@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Python roadmap",
+    "content": "Comment PYTHON and I'll send you my roadmap PDF.",
+    "content_type": "text",
+    "preferred_format": "roadmap"
+  },
+  {
+    "name": "Study notes",
+    "content": "DM me NOTES and I'll share my complete exam notes.",
+    "content_type": "caption",
+    "preferred_format": "study_notes"
+  },
+  {
+    "name": "AI prompt collection",
+    "content": "Comment PROMPT and I'll send you my 50 best AI prompts.",
+    "content_type": "text",
+    "preferred_format": "prompt_collection"
+  },
+  {
+    "name": "Business template",
+    "content": "Comment TEMPLATE and I'll send you my business template.",
+    "content_type": "text",
+    "preferred_format": "template"
+  }
+]

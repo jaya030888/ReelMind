@@ -1,68 +1,131 @@
-# NitroStack Starter Template
+# Sutra AI - Promise Recovery MCP
 
-Minimal template for learning NitroStack fundamentals with a calculator-focused
-MCP server and basic widgets.
+Sutra AI finds a trustworthy substitute when a creator promises a resource but never provides it. It extracts the promise, interprets the user's real need, discovers alternatives, compares them, and generates a clearly labelled replacement when no sufficiently matched alternative exists.
 
-## What This Template Includes
+Third-party resources are alternatives, not the creator's original file. Generated resources are explicitly labelled as AI-generated replacements.
 
-- `calculator` module with tools, resources, and prompts
-- TypeScript + Zod validation setup
-- Widget-ready project structure
-- Production-friendly npm scripts
+## Architecture
 
-## Quick Start
+```mermaid
+flowchart LR
+  Input[Text, caption, transcript, or screenshot description] --> Extract[extract_creator_promise]
+  Extract --> Intent[understand_resource_intent]
+  Intent --> Search[find_alternative_resources]
+  Search --> Compare[compare_resource_equivalence]
+  Compare --> Decision[generate replacement if needed]
+  Decision --> Recovery[recover_promised_resource]
+  Recovery --> SQLite[(Local SQLite history)]
+```
 
-```bash
-npx @nitrostack/cli init my-server --template typescript-starter
-cd my-server
+The NitroStack runtime is TypeScript/Nitro and is preserved in this repository. The implementation is a native NitroStack module rather than an additional unregistered Python process.
+
+## Features
+
+- Six core MCP tools plus a promise-history tool
+- Structured Zod input/output validation
+- Deterministic local fallback mode
+- Optional Tavily search with 8-second timeout
+- Transparent equivalence scoring
+- Clearly labelled generated replacements
+- SQLite promise history
+- No invented search results or verification claims
+
+## Install
+
+Requirements: Node 22+, npm 10+, and a compatible NitroStack package installed by this scaffold.
+
+```powershell
+cd reelmind
+npm install
+npm run build
+```
+
+## Run Locally
+
+```powershell
 npm run dev
 ```
 
-## Common Commands
+Production build and start:
 
-```bash
-npm run dev
+```powershell
 npm run build
 npm start
 ```
 
-## NitroStudio
+Development defaults to the NitroStack STDIO transport. The installed framework also supports HTTP/dual transport configuration.
 
-NitroStudio is the recommended way to test and debug this template during
-development.
+## MCP Tools
 
-- Download: <https://nitrostack.ai/studio>
-- Studio: <https://nitrostack.ai/studio>
+| Tool | Purpose |
+|---|---|
+| `extract_creator_promise` | Extracts the resource, trigger, audience, outcome, confidence, and evidence. |
+| `understand_resource_intent` | Converts the promise into a user problem, topics, format, audience, and features. |
+| `find_alternative_resources` | Uses Tavily when configured; otherwise returns curated demo alternatives or a clear no-search setup message. |
+| `compare_resource_equivalence` | Scores relevance, coverage, audience, format, and overall estimated match. |
+| `generate_replacement_resource` | Creates a labelled roadmap, notes, template, prompt collection, or guide. |
+| `recover_promised_resource` | Runs the complete workflow and saves it to SQLite. |
+| `get_promise_history` | Retrieves recent local recovery history. |
 
-## MCP protocol version (optional)
+## Demo Inputs
 
-This server runs in **`auto` mode by default**, dynamically serving both the new
-**2026-07-28** stateless spec and legacy 2025 JSON-RPC clients from a single endpoint.
-You can customize the wire revision via environment variable — no code changes are needed:
+### Python roadmap
 
-```bash
-# default (when unset): serve both modern and legacy statelessly
-NITRO_MCP_PROTOCOL_VERSION=auto
+Input: `Comment PYTHON and I'll send you my roadmap PDF.`
 
-# new stateless spec only (strict mode)
-NITRO_MCP_PROTOCOL_VERSION=2026-07-28
+Output: A Python roadmap promise; a beginner learning intent; official Python documentation and roadmap.sh as curated alternatives when no search key is configured; a labelled replacement roadmap if needed.
 
-# legacy 2025 sessionful wire
-NITRO_MCP_PROTOCOL_VERSION=2025-06-18
+### Study notes
+
+Input: `DM me NOTES and I'll share my complete exam notes.`
+
+Output: A study-notes promise and a request for the subject if none is supplied, plus an organized study replacement.
+
+### Prompt collection
+
+Input: `Comment PROMPT and I'll send you my 50 best AI prompts.`
+
+Output: A prompt collection promise and a practical generated prompt collection with role, constraints, output format, and examples.
+
+More sample inputs are in `examples/demo_inputs.json`.
+
+## Scoring
+
+Overall match is an estimate calculated as:
+
+`40% relevance + 35% topic coverage + 15% audience match + 10% format match`
+
+Scores do not establish source trustworthiness, authenticity, currency, or verification.
+
+## Configuration
+
+Copy `.env.example` to `.env`. The basic demo requires no API key.
+
+- `TAVILY_API_KEY`: optional web search provider
+- `LLM_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL`: reserved provider settings for future LLM integration
+- `OCR_PROVIDER`: reserved OCR provider setting
+- `TRANSCRIPTION_PROVIDER`: reserved video-transcript provider setting
+- `SUTRA_DATA_DIR`: SQLite database directory, default `./data`
+- `NITRO_MCP_PROTOCOL_VERSION`: `auto`, `2026-07-28`, or `2025-06-18`
+
+No API key or secret is included in source code or responses.
+
+## Tests
+
+```powershell
+npm test
 ```
 
-See `.env.example` for details.
+The suite validates promise extraction, intent, search fallback, equivalence, replacement provenance, tool invocation, invalid input, and SQLite history.
 
-## Links
+## MCP Connection
 
-- Docs: <https://docs.nitrostack.ai>
-- Templates docs: <https://docs.nitrostack.ai/templates/01-starter-template>
-- Main repository: <https://github.com/nitrocloudofficial/nitrostack>
+See `MCP_CONNECTION.md` for the exact local command and MCP client configuration.
 
-## Community
+## Known Limitations
 
-- Discord: <https://discord.gg/uVWey6UhuD>
-- X: <https://x.com/nitrostackai>
-- YouTube: <https://www.youtube.com/@nitrostackai>
-- LinkedIn: <https://linkedin.com/company/nitrostack-ai/>
-- GitHub: <https://github.com/nitrostackai>
+- Without a search key, discovery is limited to clearly labelled curated demo alternatives.
+- Search provider results require independent source verification.
+- OCR and video transcription are architected for optional future providers but are not implemented as live integrations.
+- Promise extraction is heuristic-based and may need more context for ambiguous statements.
+- Node 22 built-in SQLite is experimental; production deployment can use a managed database after platform support is confirmed.
