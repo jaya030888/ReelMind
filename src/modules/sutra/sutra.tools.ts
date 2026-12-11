@@ -39,15 +39,11 @@ export class SutraTools {
   })
   async understandResourceIntent(input: { promised_resource: string; creator_statement: string; intended_outcome: string }, ctx: ExecutionContext) {
     ctx.logger.info('Analyzing resource intent');
+    const extracted = extractPromise(input.creator_statement, 'text');
     const promise: DetectedPromise = {
-      creator_statement: input.creator_statement,
+      ...extracted,
       promised_resource: input.promised_resource,
-      resource_type: 'other',
-      keyword_or_trigger: null,
-      intended_audience: 'General audience',
       intended_outcome: input.intended_outcome,
-      confidence_score: 0.75,
-      evidence: [],
     };
     return analyzeIntent(promise, input.intended_outcome);
   }
@@ -99,7 +95,7 @@ export class SutraTools {
       alternatives: z.array(z.object({
         title: z.string(),
         description: z.string(),
-        source_url: z.string(),
+        source_url: z.string().url(),
         resource_type: z.string(),
         topics_covered: z.array(z.string()),
         source_type: z.enum(['official_documentation', 'learning_resource', 'curated_search_result', 'demo_curated']),

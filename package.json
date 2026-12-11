@@ -10,6 +10,7 @@
     "start": "npm run build && nitrostack-cli start",
     "start:prod": "nitrostack-cli start",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "audit:mcp": "node tests/mcp-audit.mjs",
     "upgrade": "nitrostack-cli upgrade",
     "install:all": "nitrostack-cli install",
     "widget": "npm --prefix src/widgets"

@@ -118,6 +118,15 @@ npm test
 
 The suite validates promise extraction, intent, search fallback, equivalence, replacement provenance, tool invocation, invalid input, and SQLite history.
 
+To run the independent live MCP protocol audit while a production server is listening on port 3004:
+
+```powershell
+npm run build
+npx nitrostack-cli start --port 3004
+$env:MCP_ENDPOINT='http://localhost:3004/mcp'
+npm run audit:mcp
+```
+
 ## MCP Connection
 
 See `MCP_CONNECTION.md` for the exact local command and MCP client configuration.

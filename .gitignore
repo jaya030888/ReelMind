@@ -34,6 +34,9 @@ pids/
 *.pid
 *.seed
 *.pid.lock
+data/*.db
+data/*.db-*
+audit-output.txt
 
 # Coverage
 coverage/
